@@ -1,6 +1,6 @@
 
 import express, { Request, Response } from "express";
-import errorHandaler from "./middleware/errorHandler";
+import errorHandler from "./middleware/errorHandler";
 
 const app = express();
 
@@ -23,6 +23,6 @@ app.use((req: Request, res: Response) => {
     });
 });
 
-app.use(errorHandaler)
+app.use(errorHandler);
 
 export default app;
