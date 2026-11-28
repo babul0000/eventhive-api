@@ -1,5 +1,5 @@
 
-import { getAllEventsFromDB } from "./event.repository";
+import { getAllEventsFromDB, getSingleEventFromDB } from "./event.repository";
 
 const getAllEventsFromDBService = async (search?: string) => {
     const result = await getAllEventsFromDB(search);
@@ -7,4 +7,12 @@ const getAllEventsFromDBService = async (search?: string) => {
     return result;
 };
 
-export { getAllEventsFromDBService };
+const getSingleEventFromDBService = async (id: string) => {
+    const result = await getSingleEventFromDB(id);
+    if(!result){
+        return null
+    }
+    return result;
+}
+
+export { getAllEventsFromDBService, getSingleEventFromDBService };

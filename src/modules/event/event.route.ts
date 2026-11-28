@@ -1,10 +1,11 @@
 import { Router } from "express";
-import { getAllEvents } from "./event.controller";
+import { getRepoFromDB } from "./event.controller";
 
 
 const router = Router()
 
-router.get("/", getAllEvents)
+router.get("/", getRepoFromDB.getAllEvents)
+router.get("/:id", getRepoFromDB.getSingleEvents)
 
 
 export const eventRouter = router;

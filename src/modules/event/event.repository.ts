@@ -24,5 +24,9 @@ const getAllEventsFromDB = async (search?: string) => {
 
     return result.rows;
 };
+const getSingleEventFromDB = async (id : string) => {
+     const result = await pool.query(`SELECT * FROM events WHERE id = $1`, [id]);
+     return result.rows[0] ? result.rows[0] : null;
+}
 
-export { getAllEventsFromDB };
+export { getAllEventsFromDB, getSingleEventFromDB };

@@ -23,3 +23,6 @@ throw new Error("invalid port")
 
 export const database = process.env.DATABASE_URL;
 // export const port = Number(process.env.PORT);
+export const jwtSecret = process.env.JWT_SECRET;
+
+export const jwtExpiresIn = process.env.JWT_EXPIRES_IN;

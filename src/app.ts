@@ -2,6 +2,7 @@
 import express, { Request, Response } from "express";
 import errorHandler from "./middleware/errorHandler";
 import { eventRouter } from "./modules/event/event.route";
+import { authRouter } from "./modules/auth/auth.route";
 
 
 
@@ -11,6 +12,7 @@ const app = express();
 // Middleware
 app.use(express.json());
 app.use("/api/v1/events", eventRouter);
+app.use("/api/v1/auth", authRouter);
 
 // Home Route
 app.get("/", (req: Request, res: Response) => {
