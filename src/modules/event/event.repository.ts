@@ -29,4 +29,38 @@ const getSingleEventFromDB = async (id : string) => {
      return result.rows[0] ? result.rows[0] : null;
 }
 
-export { getAllEventsFromDB, getSingleEventFromDB };
+export type CreateEventPayload = {
+    title: string;
+    description: string;
+    category: string;
+    date: string;
+    location: string;
+    total_seats: number;
+    price: number;
+    organizer_id: number;
+};
+
+const createEventIntoDB = async (payload: CreateEventPayload) => {
+    const {
+        title,
+        description,
+        category,
+        date,
+        location,
+        total_seats,
+        price,
+        organizer_id
+    } = payload;
+     const result = await pool.query(
+        `INSERT INTO events
+        (title, description, category, date, location, total_seats, available_seats, price, organizer_id)
+        VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8)
+        RETURNING *`,
+        [title, description, category, date, location, total_seats, price, organizer_id]
+    );
+
+    return result.rows[0];
+
+}
+
+export { getAllEventsFromDB, getSingleEventFromDB, createEventIntoDB };

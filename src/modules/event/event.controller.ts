@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { getAllEventsFromDBService, getSingleEventFromDBService } from "./event.service";
+import { createEventIntoDBService, getAllEventsFromDBService, getSingleEventFromDBService } from "./event.service";
 
 
 const getAllEvents = async(req: Request, res: Response, next: NextFunction) => {
@@ -36,5 +36,23 @@ const getSingleEvents = async (req: Request, res: Response, next: NextFunction) 
     next(error)
   }
 }
+const createEvent = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const payload = {
+            ...req.body,
+            organizer_id: req.user.id
+        };
 
-export const getRepoFromDB = {getAllEvents, getSingleEvents};
+        const result = await createEventIntoDBService(payload);
+
+        res.status(201).json({
+            success: true,
+            message: "Event created successfully",
+            data: result
+        });
+    } catch (error: any) {
+        next(error);
+    }
+};
+
+export const getRepoFromDB = {getAllEvents, getSingleEvents, createEvent};

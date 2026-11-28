@@ -1,5 +1,7 @@
 
-import { getAllEventsFromDB, getSingleEventFromDB } from "./event.repository";
+import { createEventIntoDB, CreateEventPayload, getAllEventsFromDB, getSingleEventFromDB } from "./event.repository";
+
+
 
 const getAllEventsFromDBService = async (search?: string) => {
     const result = await getAllEventsFromDB(search);
@@ -14,5 +16,10 @@ const getSingleEventFromDBService = async (id: string) => {
     }
     return result;
 }
+const createEventIntoDBService = async(payload: CreateEventPayload) => {
+    const result = await createEventIntoDB(payload)
+    return result
 
-export { getAllEventsFromDBService, getSingleEventFromDBService };
+}
+
+export { getAllEventsFromDBService, getSingleEventFromDBService, createEventIntoDBService };
