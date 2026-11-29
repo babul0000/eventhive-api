@@ -24,10 +24,24 @@ const getAllEventsFromDB = async (search?: string) => {
 
     return result.rows;
 };
-const getSingleEventFromDB = async (id : string) => {
-     const result = await pool.query(`SELECT * FROM events WHERE id = $1`, [id]);
-     return result.rows[0] ? result.rows[0] : null;
-}
+
+const getSingleEventFromDB = async (id: string) => {
+    const result = await pool.query(
+        `SELECT
+            e.*,
+            json_build_object(
+                'id', u.id,
+                'name', u.name,
+                'email', u.email
+            ) AS organizer
+        FROM events e
+        JOIN users u ON e.organizer_id = u.id
+        WHERE e.id = $1`,
+        [id]
+    );
+
+    return result.rows[0] ?? null;
+};
 
 export type CreateEventPayload = {
     title: string;
@@ -71,46 +85,64 @@ export type UpdateEventPayload = {
     total_seats?: number;
     price?: number;
 };
+
 const updateEventInDB = async (
     id: string,
     payload: UpdateEventPayload
 ) => {
-const fields: string[] = [];
-const values: any[] = [];
+    const fields: string[] = [];
+    const values: any[] = [];
 
-const allowedFields = [
-    "title",
-    "description",
-    "category",
-    "date",
-    "location",
-    "total_seats",
-    "price"
-];
+    const allowedFields = [
+        "title",
+        "description",
+        "category",
+        "date",
+        "location",
+        "total_seats",
+        "price"
+    ];
 
-Object.entries(payload).forEach(([key, value]) => {
-    if (allowedFields.includes(key)) {
-        fields.push(`${key} = $${values.length + 1}`);
-        values.push(value);
+    Object.entries(payload).forEach(([key, value]) => {
+        if (allowedFields.includes(key)) {
+            fields.push(`${key} = $${values.length + 1}`);
+            values.push(value);
+        }
+    });
+
+    // Recalculate available seats when total seats changes
+    if (payload.total_seats !== undefined) {
+        fields.push(
+            `available_seats = $${values.length + 1} - COALESCE(
+                (SELECT SUM(tickets_booked)
+                 FROM bookings
+                 WHERE event_id = events.id
+                 AND status = 'confirmed'),
+                0
+            )`
+        );
+
+        values.push(payload.total_seats);
     }
-});
-if (fields.length === 0) {
-    return null;
-}
 
-values.push(id);
+    if (fields.length === 0) {
+        return null;
+    }
 
-const result = await pool.query(
-    `UPDATE events
-    SET ${fields.join(", ")},
-        updated_at = CURRENT_TIMESTAMP
-    WHERE id = $${values.length}
-    RETURNING *`,
-    values
-);
+    values.push(id);
 
-return result.rows[0];
+    const result = await pool.query(
+        `UPDATE events
+         SET ${fields.join(", ")},
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $${values.length}
+         RETURNING *`,
+        values
+    );
+
+    return result.rows[0] ?? null;
 };
+
 
 const deleteEventInDB = async (id: string) => {
     const result = await pool.query(
@@ -132,5 +164,18 @@ const checkConfirmedBookings = async (eventId: string) => {
 
     return result.rowCount !== null && result.rowCount > 0;
 };
+const getConfirmedTicketsCount = async (event_id: string) => {
+    const result = await pool.query(
+        `SELECT COALESCE(SUM(tickets_booked), 0) AS total_booked
+         FROM bookings
+         WHERE event_id = $1
+         AND status = 'confirmed'`,
+        [event_id]
+    );
 
-export { getAllEventsFromDB, getSingleEventFromDB, createEventIntoDB, updateEventInDB, deleteEventInDB, checkConfirmedBookings};
+    return Number(result.rows[0].total_booked);
+};
+
+export { getAllEventsFromDB, getSingleEventFromDB, createEventIntoDB, updateEventInDB, deleteEventInDB, checkConfirmedBookings,
+    getConfirmedTicketsCount
+};
