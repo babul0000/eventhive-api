@@ -62,5 +62,75 @@ const createEventIntoDB = async (payload: CreateEventPayload) => {
     return result.rows[0];
 
 }
+export type UpdateEventPayload = {
+    title?: string;
+    description?: string;
+    category?: string;
+    date?: string;
+    location?: string;
+    total_seats?: number;
+    price?: number;
+};
+const updateEventInDB = async (
+    id: string,
+    payload: UpdateEventPayload
+) => {
+const fields: string[] = [];
+const values: any[] = [];
 
-export { getAllEventsFromDB, getSingleEventFromDB, createEventIntoDB };
+const allowedFields = [
+    "title",
+    "description",
+    "category",
+    "date",
+    "location",
+    "total_seats",
+    "price"
+];
+
+Object.entries(payload).forEach(([key, value]) => {
+    if (allowedFields.includes(key)) {
+        fields.push(`${key} = $${values.length + 1}`);
+        values.push(value);
+    }
+});
+if (fields.length === 0) {
+    return null;
+}
+
+values.push(id);
+
+const result = await pool.query(
+    `UPDATE events
+    SET ${fields.join(", ")},
+        updated_at = CURRENT_TIMESTAMP
+    WHERE id = $${values.length}
+    RETURNING *`,
+    values
+);
+
+return result.rows[0];
+};
+
+const deleteEventInDB = async (id: string) => {
+    const result = await pool.query(
+        `DELETE FROM events
+         WHERE id = $1
+         RETURNING *`,
+        [id]
+    );
+
+    return result.rows[0];
+};
+const checkConfirmedBookings = async (eventId: string) => {
+    const result = await pool.query(
+        `SELECT id FROM bookings
+         WHERE event_id = $1
+         AND status = 'confirmed'`,
+        [eventId]
+    );
+
+    return result.rowCount !== null && result.rowCount > 0;
+};
+
+export { getAllEventsFromDB, getSingleEventFromDB, createEventIntoDB, updateEventInDB, deleteEventInDB, checkConfirmedBookings};

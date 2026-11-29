@@ -15,5 +15,13 @@ router.post(
     authorize("organizer"),
     getRepoFromDB.createEvent
 );
+router.patch(
+    "/:id",
+    verifyToken,
+    authorize("organizer"),
+    getRepoFromDB.updateEvent
+);
+
+router.delete("/:id", verifyToken, authorize("organizer"), getRepoFromDB.deleteEvent)
 
 export const eventRouter = router;

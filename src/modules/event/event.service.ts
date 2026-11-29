@@ -1,5 +1,6 @@
 
-import { createEventIntoDB, CreateEventPayload, getAllEventsFromDB, getSingleEventFromDB } from "./event.repository";
+import AppError from "../../utils/AppError";
+import { createEventIntoDB, CreateEventPayload, getAllEventsFromDB, getSingleEventFromDB, UpdateEventPayload, updateEventInDB, deleteEventInDB, checkConfirmedBookings } from "./event.repository";
 
 
 
@@ -22,4 +23,60 @@ const createEventIntoDBService = async(payload: CreateEventPayload) => {
 
 }
 
-export { getAllEventsFromDBService, getSingleEventFromDBService, createEventIntoDBService };
+const updateEventService = async (
+    id: string,
+    payload: Partial<UpdateEventPayload>,
+    organizer_id: number
+) => {
+
+    const event = await getSingleEventFromDB(id);
+
+    if (!event) {
+        throw new AppError("Event not found", 404);
+    }
+
+    if (event.organizer_id !== organizer_id) {
+        throw new AppError("You are not the owner of this event", 403);
+    }
+    if (Object.keys(payload).length === 0) {
+    throw new AppError("At least one field is required to update", 400);
+}
+const result = await updateEventInDB(id, payload);
+
+return result;
+
+};
+
+const deleteEventService = async (
+    id: string,
+    organizer_id: number
+) => {
+    const event = await getSingleEventFromDB(id);
+
+    if (!event) {
+        throw new AppError("Event not found", 404);
+    }
+
+    if (event.organizer_id !== organizer_id) {
+        throw new AppError("You are not the owner of this event", 403);
+    }
+    const hasBookings = await checkConfirmedBookings(id);
+
+if (hasBookings) {
+    throw new AppError(
+        "Cannot delete event with confirmed bookings",
+        400
+    );
+}
+
+    const result = await deleteEventInDB(id);
+
+    return result;
+};
+
+
+
+export { getAllEventsFromDBService, getSingleEventFromDBService, createEventIntoDBService,
+    updateEventService,
+    deleteEventService
+};

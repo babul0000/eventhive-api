@@ -1,28 +1,15 @@
 import { Router } from "express";
 import verifyToken from "../../middleware/auth";
-import authorize from "../../middleware/authorize";
+import createBooking, {
+    cancelBooking,
+    getMyBookings
+} from "./booking.controller";
 
 const router = Router();
 
-router.get("/", verifyToken, (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "Authentication successful",
-        user: req.user,
-    });
-});
+router.post("/", verifyToken, createBooking);
 
-router.get(
-    "/test-organizer",
-    verifyToken,
-    authorize("organizer"),
-    (req, res) => {
-        res.status(200).json({
-            success: true,
-            message: "Organizer access granted",
-            user: req.user,
-        });
-    }
-);
+router.get("/", verifyToken, getMyBookings);
 
+router.patch("/:id/cancel", verifyToken, cancelBooking);
 export const bookingRouter = router;
