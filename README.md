@@ -4,8 +4,7 @@ EventHive is an event and ticket booking platform where users can create account
 
 ## Live Deployment URL
 
-- **Live Backend:** `YOUR_DEPLOYED_BACKEND_URL`
-- **GitHub Repository:** `YOUR_GITHUB_REPOSITORY_URL`
+- **Live Backend:** `https://eventhive-api-ugo6.onrender.com`
 
 ## Installation and Setup
 
@@ -59,28 +58,28 @@ JWT_EXPIRES_IN=7d
 
 ### Authentication
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/auth/signup` | Register a new user |
-| POST | `/auth/login` | Login user |
+| Method | Endpoint       | Description         |
+| ------ | -------------- | ------------------- |
+| POST   | `/auth/signup` | Register a new user |
+| POST   | `/auth/login`  | Login user          |
 
 ### Events
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/events` | Create an event (Organizer) |
-| GET | `/events` | Get all events |
-| GET | `/events/:id` | Get a single event |
-| PATCH | `/events/:id` | Update an event (Owner Organizer) |
+| Method | Endpoint      | Description                       |
+| ------ | ------------- | --------------------------------- |
+| POST   | `/events`     | Create an event (Organizer)       |
+| GET    | `/events`     | Get all events                    |
+| GET    | `/events/:id` | Get a single event                |
+| PATCH  | `/events/:id` | Update an event (Owner Organizer) |
 | DELETE | `/events/:id` | Delete an event (Owner Organizer) |
 
 ### Bookings
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/bookings` | Book event tickets |
-| GET | `/bookings` | Get my bookings |
-| PATCH | `/bookings/:id/cancel` | Cancel a booking |
+| Method | Endpoint               | Description        |
+| ------ | ---------------------- | ------------------ |
+| POST   | `/bookings`            | Book event tickets |
+| GET    | `/bookings`            | Get my bookings    |
+| PATCH  | `/bookings/:id/cancel` | Cancel a booking   |
 
 **Authentication:** Protected endpoints require a JWT token in the Authorization header.
 
