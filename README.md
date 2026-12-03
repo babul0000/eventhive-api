@@ -10,10 +10,6 @@ EventHive is an event and ticket booking platform where users can create account
 
 1. Clone the repository:
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
-
 2. Go to the project directory:
 
 ```bash
